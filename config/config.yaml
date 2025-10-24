@@ -1,0 +1,318 @@
+# =============================================================================
+# F0tron Main Configuration
+# =============================================================================
+
+# Application metadata
+app:
+  name: F0tron
+  version: 1.0.0
+  description: AI-powered quantitative trading workflow system
+
+# -----------------------------------------------------------------------------
+# Data Providers Configuration
+# -----------------------------------------------------------------------------
+data:
+  # List of enabled data providers (in order of preference)
+  providers:
+    - polygon       # Primary: Polygon.io (best for real-time data)
+    - finnhub       # Secondary: Finnhub (good alternative)
+    - alpha_vantage # Tertiary: Alpha Vantage (fallback)
+    - yahoo_finance # Quaternary: Yahoo Finance (free fallback)
+
+  # Cache settings
+  cache:
+    enabled: true
+    ttl: 300  # Cache TTL in seconds (5 minutes)
+    backend: sqlite  # sqlite or redis
+
+  # Market data settings
+  market:
+    # Trading session times (EST)
+    pre_market_start: "04:00"
+    pre_market_end: "09:30"
+    regular_start: "09:30"
+    regular_end: "16:00"
+    after_hours_end: "20:00"
+
+    # Data refresh interval (seconds)
+    refresh_interval: 60
+
+    # Historical data lookback (days)
+    historical_lookback: 30
+
+# -----------------------------------------------------------------------------
+# Stock Filtering Criteria
+# -----------------------------------------------------------------------------
+filters:
+  # Pre-market gainers criteria
+  gainers:
+    top_n: 20  # Get top N gainers
+    min_change_percent: 5.0  # Minimum % change
+    max_change_percent: 1000.0  # Maximum % change (filter out errors)
+
+  # Price filters
+  price:
+    min: 1.0
+    max: 500.0
+
+  # Volume filters
+  volume:
+    min_volume: 100000  # Minimum daily volume
+    min_dollar_volume: 1000000  # Minimum dollar volume
+    min_relative_volume: 1.5  # Minimum RV vs 30-day average
+
+  # Market cap filters (optional)
+  market_cap:
+    min: 10000000  # $10M minimum
+    max: null  # No maximum
+
+  # Exclude categories
+  exclude:
+    otc: true  # Exclude OTC stocks
+    penny_stocks: true  # Exclude stocks under $1
+    etfs: false  # Allow ETFs
+    leverage_etfs: true  # Exclude leveraged ETFs
+    inverse_etfs: true  # Exclude inverse ETFs
+
+# -----------------------------------------------------------------------------
+# Technical Analysis Configuration
+# -----------------------------------------------------------------------------
+analysis:
+  technical:
+    # RSI settings
+    rsi:
+      enabled: true
+      periods: [5, 9, 14]
+      overbought: 70
+      oversold: 30
+
+    # MACD settings
+    macd:
+      enabled: true
+      fast_period: 12
+      slow_period: 26
+      signal_period: 9
+
+    # Bollinger Bands
+    bollinger:
+      enabled: true
+      period: 20
+      std_dev: 2
+
+    # Moving Averages
+    moving_averages:
+      enabled: true
+      sma_periods: [9, 20, 50, 200]
+      ema_periods: [9, 20, 50]
+
+    # Volume analysis
+    volume:
+      enabled: true
+      vwap: true
+      relative_volume_period: 30  # days
+
+    # ATR (volatility)
+    atr:
+      enabled: true
+      period: 14
+
+    # Support/Resistance
+    support_resistance:
+      enabled: true
+      lookback_days: 20
+
+  # Sentiment analysis
+  sentiment:
+    news:
+      enabled: true
+      lookback_hours: 24
+      min_articles: 1
+      sources:
+        - newsapi
+        - finnhub
+        - benzinga
+
+    social:
+      enabled: false  # Disabled by default (requires API keys)
+      platforms:
+        - reddit
+        - twitter
+      lookback_hours: 4
+      min_mentions: 5
+
+# -----------------------------------------------------------------------------
+# AI Configuration
+# -----------------------------------------------------------------------------
+ai:
+  # Primary AI provider
+  provider: openai  # openai or anthropic
+
+  # OpenAI settings
+  openai:
+    model: gpt-4-turbo-preview  # or gpt-3.5-turbo
+    temperature: 0.3  # Lower = more focused, higher = more creative
+    max_tokens: 1000
+    timeout: 30
+
+  # Anthropic settings
+  anthropic:
+    model: claude-3-opus-20240229
+    temperature: 0.3
+    max_tokens: 1000
+    timeout: 30
+
+  # AI analysis features
+  features:
+    news_summarization: true
+    catalyst_identification: true
+    risk_assessment: true
+    trade_recommendation: true
+
+  # Batch processing
+  batch_size: 10  # Process N stocks at once
+  parallel: true  # Enable parallel AI requests
+
+# -----------------------------------------------------------------------------
+# Ranking Algorithm Configuration
+# -----------------------------------------------------------------------------
+ranking:
+  # Ranking method: weighted, ml, or hybrid
+  method: weighted  # Start with weighted, upgrade to ML later
+
+  # Feature weights (must sum to 1.0)
+  weights:
+    premarket_change: 0.20      # 20% weight on pre-market movement
+    relative_volume: 0.15       # 15% weight on volume
+    technical_score: 0.15       # 15% weight on technical indicators
+    news_sentiment: 0.15        # 15% weight on news sentiment
+    catalyst_quality: 0.15      # 15% weight on catalyst quality
+    social_sentiment: 0.05      # 5% weight on social media
+    liquidity: 0.10             # 10% weight on liquidity
+    risk_adjusted: 0.05         # 5% weight on risk metrics
+
+  # Score normalization
+  normalization: minmax  # minmax or zscore
+
+  # Final filtering
+  min_total_score: 50  # Minimum score (0-100 scale)
+  top_n_output: 20  # Output top N stocks
+
+# -----------------------------------------------------------------------------
+# Output Configuration
+# -----------------------------------------------------------------------------
+output:
+  # Enabled output formats
+  formats:
+    - google_sheets
+    - json
+    - csv
+    # - pdf  # Enable later
+
+  # Google Sheets settings
+  google_sheets:
+    enabled: true
+    update_mode: overwrite  # overwrite or append
+    worksheet_name: "Pre-Market Analysis"
+
+    # Column configuration
+    columns:
+      - rank
+      - ticker
+      - company_name
+      - price
+      - premarket_change_pct
+      - premarket_change_dollar
+      - relative_volume
+      - technical_score
+      - news_sentiment
+      - catalyst_type
+      - ai_summary
+      - social_buzz
+      - risk_level
+      - recommendation
+      - last_updated
+
+    # Formatting
+    formatting:
+      freeze_header: true
+      auto_resize: true
+      color_coding: true
+
+  # JSON output
+  json:
+    enabled: true
+    output_dir: output
+    filename_template: "analysis_{date}_{time}.json"
+    pretty_print: true
+
+  # CSV output
+  csv:
+    enabled: true
+    output_dir: output
+    filename_template: "analysis_{date}_{time}.csv"
+
+  # PDF report (future)
+  pdf:
+    enabled: false
+    output_dir: reports
+    template: default
+
+# -----------------------------------------------------------------------------
+# Performance & Reliability
+# -----------------------------------------------------------------------------
+performance:
+  # Concurrency
+  max_concurrent_requests: 10
+  max_concurrent_ai_requests: 5
+
+  # Timeouts
+  http_timeout: 10
+  ai_timeout: 30
+
+  # Retries
+  max_retries: 3
+  retry_backoff: exponential  # exponential or linear
+  retry_delay: 1  # Initial delay in seconds
+
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    requests_per_minute: 60
+
+# -----------------------------------------------------------------------------
+# Logging Configuration
+# -----------------------------------------------------------------------------
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: structured  # structured or plain
+
+  # Log destinations
+  handlers:
+    - console
+    - file
+
+  # File logging
+  file:
+    path: logs/f0tron.log
+    max_size: 10485760  # 10MB
+    backup_count: 5
+    rotation: size  # size or time
+
+  # Component-specific log levels
+  components:
+    data_providers: INFO
+    technical_analysis: INFO
+    ai_engine: INFO
+    ranking: INFO
+    output: INFO
+
+# -----------------------------------------------------------------------------
+# Feature Flags (for gradual rollout)
+# -----------------------------------------------------------------------------
+features:
+  enable_ml_ranking: false  # ML-based ranking (future)
+  enable_backtesting: false  # Backtesting engine (future)
+  enable_live_trading: false  # Live trading integration (future)
+  enable_options_data: false  # Options data analysis (requires additional API)
+  enable_social_sentiment: false  # Social media sentiment (requires API keys)
+  enable_realtime_alerts: false  # Real-time alerting (future)

@@ -1,0 +1,31 @@
+# Development Dependencies
+-r requirements.txt
+
+# Testing
+pytest>=7.4.3
+pytest-asyncio>=0.21.1
+pytest-cov>=4.1.0
+pytest-mock>=3.12.0
+pytest-timeout>=2.2.0
+
+# Code Quality
+black>=23.11.0
+flake8>=6.1.0
+mypy>=1.7.0
+isort>=5.12.0
+pylint>=3.0.3
+
+# Type Stubs
+types-PyYAML>=6.0.12
+types-requests>=2.31.0
+types-redis>=4.6.0
+pandas-stubs>=2.1.1
+
+# Documentation
+mkdocs>=1.5.3
+mkdocs-material>=9.5.0
+
+# Jupyter (for research & analysis)
+jupyter>=1.0.0
+ipython>=8.18.0
+notebook>=7.0.6
